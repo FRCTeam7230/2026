@@ -51,7 +51,7 @@ import edu.wpi.first.net.PortForwarder;
  * This class is where the bulk of the robot should be declared.  Since Command-based is a
  * "declarative" paradigm, very little robot logic should actually be handled in the {@link Robot}
  * periodic methods (other than the scheduler calls).  Instead, the structure of the robot
- * (including subsystems, commands, and button mappings) should be declared here.
+ * (including subsystems, commands, and button mappings) should be declared here. A 
  */
 import frc.robot.utils.ButtonMappings;
 public class RobotContainer {
@@ -125,7 +125,7 @@ public class RobotContainer {
         Map.entry(BehaviorSelector.PASS, new AlignToPass(m_robotDrive))
       ),
       this::passOrShootSelector
-    );
+    ); 
     // Configure the button bindings
     configureButtonBindings();
 
@@ -182,6 +182,11 @@ SmartDashboard.putData("Going over the bump", m_robotDrive.driveExperiment());
               new InstantCommand(() -> fieldRelative = !fieldRelative, m_robotDrive),
               new InstantCommand(() -> mode_publisher.set(fieldRelative))
           ));
+    
+    ButtonMappings.button(m_driverController, 1)
+    .whileTrue(new RunCommand(
+      () -> ARKAS_PID_TESTING.reachSpeed(1)
+    ))
     // ButtonMappings.button(m_driverController, 1)
     //   .whileTrue(m_robotDrive.wheelRadiusCharacterization());
 

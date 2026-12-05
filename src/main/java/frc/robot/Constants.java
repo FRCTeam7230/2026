@@ -253,4 +253,12 @@ public final class Constants {
     public static final double kPassThreshold = 4; // meters to end of alliance zone
     public static final double kFieldLength = 16.54; // meters, from end of alliance zone to end of alliance zone
   }
+  public static class  ARKAS_PID_TESTING{
+    public static final int Amotor = 14;
+    public static final double Amotorkp = 0.001; //need to update
+    public static final double AmotorKi = 0;
+    public static final double AmotorKd = 0.0;
+
+
+  }
 }
