@@ -35,6 +35,7 @@ import frc.robot.commands.AlignToPass;
 // import frc.robot.commands.AutoShooterCommand;
 //import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.DriveSubsystem;
+import frc.robot.subsystems.ARKAS_PID_TESTING;
 // import frc.robot.subsystems.FeederSubsystem;
 // import frc.robot.subsystems.IntakeSubsystem;
 // import frc.robot.subsystems.ShooterSubsystem;
@@ -59,6 +60,7 @@ public class RobotContainer {
   // The robot's subsystems
 
   DriveSubsystem m_robotDrive;
+  ARKAS_PID_TESTING m_ARKAS_PID_TESTING;
   // FieldManagementPublisher m_fieldManagementPublisher;
   private Boolean fieldRelative = true;
   
@@ -90,7 +92,7 @@ public class RobotContainer {
   }
    
   public RobotContainer() {
-    
+    m_ARKAS_PID_TESTING = new ARKAS_PID_TESTING();
     // m_ShooterSubsystem = new ShooterSubsystem();
     // m_FeederSubsystem = new FeederSubsystem();
     
@@ -183,10 +185,10 @@ SmartDashboard.putData("Going over the bump", m_robotDrive.driveExperiment());
               new InstantCommand(() -> mode_publisher.set(fieldRelative))
           ));
     
-    ButtonMappings.button(m_driverController, 1)
-    .whileTrue(new RunCommand(
-      () -> ARKAS_PID_TESTING.reachSpeed(1)
-    ))
+        ButtonMappings.button(m_driverController, 1)
+        .whileTrue(new RunCommand(
+          () -> m_ARKAS_PID_TESTING.reachSpeed(1)
+    ));
     // ButtonMappings.button(m_driverController, 1)
     //   .whileTrue(m_robotDrive.wheelRadiusCharacterization());
 

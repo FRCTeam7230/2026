@@ -9,6 +9,15 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.util.PathPlannerLogging;
+import com.revrobotics.spark.ClosedLoopSlot;
+import com.revrobotics.spark.SparkBase.ControlType;
+import com.revrobotics.spark.SparkBase.PersistMode;
+import com.revrobotics.spark.SparkBase.ResetMode;
+import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.config.SparkMaxConfig;
 import com.studica.frc.AHRS;
 
 import edu.wpi.first.hal.FRCNetComm.tInstances;
@@ -16,6 +25,7 @@ import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -48,9 +58,11 @@ PIDController ArkasPIDCONTROLLER;
 SparkMax m_testMotor;
 SparkMaxConfig m_testMotorConfig;
 SparkClosedLoopController m_testMotorClosedLoopController;
+SimpleMotorFeedforward m_testMotorFeedforward;
+NetworkTableInstance m_networkTableInstance;
 
 public ARKAS_PID_TESTING() {
-    ArkasPIDCONTROLLER = new PIDController(Constants.ARKAS_PID_TESTING.Amotorkp,Constants.ARKAS_PID_TESTING.Amotorki,Constants.ARKAS_PID_TESTING.Amotorkd);
+    ArkasPIDCONTROLLER = new PIDController(Constants.ARKAS_PID_TESTING.Amotorkp,Constants.ARKAS_PID_TESTING.AmotorKi,Constants.ARKAS_PID_TESTING.AmotorKd);
     m_testMotor = new SparkMax(Constants.ARKAS_PID_TESTING.Amotor, MotorType.kBrushless);
     m_testMotorConfig = new SparkMaxConfig();
     m_testMotorConfig.idleMode(IdleMode.kBrake);
@@ -62,15 +74,16 @@ public ARKAS_PID_TESTING() {
 }
 
 public void reachSpeed(double Velocity) {
-    m_testMotor.setSetpoint(Velocity, ControlTYpe.kVelocity, ClosedLoopSlot.kslot0);
+    m_testMotor.getClosedLoopController().setSetpoint(Velocity, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
     
 }
 
 public void reachTestSpeed(double testVelocity) {
-    m_testmotor.set(testVelocity);
+    m_testMotor.set(testVelocity);
 }
 
 public void stopMotor(){
-    m_testmotor.stopMotor();
+    m_testMotor.stopMotor();
 }
 
+}
