@@ -73,83 +73,83 @@ public class RobotContainer {
   XboxController m_driverController = new XboxController(OIConstants.kDriverControllerPort);
   BooleanPublisher mode_publisher = NetworkTableInstance.getDefault().getBooleanTopic("Is Field Relative").publish();
 
-  private final SendableChooser<Command> autoChooser;
-
-  /**
-   * 
-   * The container for the robot. Contains subsystems, OI devices, and commands.
-   */
-  private boolean isCompetition = false;//What replaces this?
-//spins shooter to speed based on position of selector
-  private Command spinUpCommand;
-  //aligns based on selector
-  private Command alignCommand;
-
-  private enum BehaviorSelector
-  {
-    SHOOT,
-    PASS
-  }
-   
-  public RobotContainer() {
-    m_ARKAS_PID_TESTING = new ARKAS_PID_TESTING();
-    // m_ShooterSubsystem = new ShooterSubsystem();
-    // m_FeederSubsystem = new FeederSubsystem();
-    
-    // m_fieldManagementPublisher = new FieldManagementPublisher();
-    //Set up Subsystems
-    m_robotDrive = new DriveSubsystem();
-
-    for(int port = 5800; port<=5809; port++)
+  private SendableChooser<Command> autoChooser;
+  
+    /**
+     * 
+     * The container for the robot. Contains subsystems, OI devices, and commands.
+     */
+    private boolean isCompetition = false;//What replaces this?
+  //spins shooter to speed based on position of selector
+    private Command spinUpCommand;
+    //aligns based on selector
+    private Command alignCommand;
+  
+    private enum BehaviorSelector
     {
-      PortForwarder.add(port, "limelight.local",port);
+      SHOOT,
+      PASS
     }
-    // m_intake = new IntakeSubsystem();
-    NamedCommands.registerCommand("Going over the bump", m_robotDrive.driveExperiment());
-    SmartDashboard.putData("Going over the bump", m_robotDrive.driveExperiment());
-    // Zero/Reset sensors
-    m_robotDrive.zeroHeading();
-    m_robotDrive.addAngleGyro(180);
-    //Start with this spinUpCommand, the switch to the select version once megatag is confirmed
-    //spinUpCommand = new AutoShooterCommand(m_ShooterSubsystem, Constants.OuttakeConstants.shootSpeed);
-    
-    // spinUpCommand = new SelectCommand<>(
-    //   Map.ofEntries(
-    //     Map.entry(BehaviorSelector.SHOOT, new AutoShooterCommand(m_ShooterSubsystem, OuttakeConstants.shootSpeed)),
-    //     Map.entry(BehaviorSelector.PASS, new AutoShooterCommand(m_ShooterSubsystem, OuttakeConstants.passSpeed))
-    //   ),
-    //   this::passOrShootSelector
-    // );
-    
-    alignCommand = new SelectCommand<>(
-      Map.ofEntries(
-        Map.entry(BehaviorSelector.SHOOT, new AlignToHub(m_robotDrive)),
-        Map.entry(BehaviorSelector.PASS, new AlignToPass(m_robotDrive))
-      ),
-      this::passOrShootSelector
-    ); 
-    // Configure the button bindings
-    configureButtonBindings();
-
-    // TODO: This needs to wait until alliance specified! (Trigger?)
-    autoChooser = AutoBuilder.buildAutoChooserWithOptionsModifier(
-        (stream) -> isCompetition
-            ? stream.filter(auto -> auto.getName().startsWith("COMP"))
-            : stream
-        );
-
-    //autoChooser = AutoBuilder.buildAutoChooser(); // Default auto will be `Commands.none()`
+     
+    public RobotContainer() {
+      m_ARKAS_PID_TESTING = new ARKAS_PID_TESTING();
+      // m_ShooterSubsystem = new ShooterSubsystem();
+      // m_FeederSubsystem = new FeederSubsystem();
+      
+      // m_fieldManagementPublisher = new FieldManagementPublisher();
+      //Set up Subsystems
+      // m_robotDrive = new DriveSubsystem();
+  
+      // for(int port = 5800; port<=5809; port++)
+      // {
+      //   PortForwarder.add(port, "limelight.local",port);
+      // }
+      // // m_intake = new IntakeSubsystem();
+      // NamedCommands.registerCommand("Going over the bump", m_robotDrive.driveExperiment());
+      // SmartDashboard.putData("Going over the bump", m_robotDrive.driveExperiment());
+      // // Zero/Reset sensors
+      // m_robotDrive.zeroHeading();
+      // m_robotDrive.addAngleGyro(180);
+      // //Start with this spinUpCommand, the switch to the select version once megatag is confirmed
+      // //spinUpCommand = new AutoShooterCommand(m_ShooterSubsystem, Constants.OuttakeConstants.shootSpeed);
+      
+      // // spinUpCommand = new SelectCommand<>(
+      // //   Map.ofEntries(
+      // //     Map.entry(BehaviorSelector.SHOOT, new AutoShooterCommand(m_ShooterSubsystem, OuttakeConstants.shootSpeed)),
+      // //     Map.entry(BehaviorSelector.PASS, new AutoShooterCommand(m_ShooterSubsystem, OuttakeConstants.passSpeed))
+      // //   ),
+      // //   this::passOrShootSelector
+      // // );
+      
+      // alignCommand = new SelectCommand<>(
+      //   Map.ofEntries(
+      //     Map.entry(BehaviorSelector.SHOOT, new AlignToHub(m_robotDrive)),
+      //     Map.entry(BehaviorSelector.PASS, new AlignToPass(m_robotDrive))
+      //   ),
+      //   this::passOrShootSelector
+      // ); 
+      // Configure the button bindings
+      configureButtonBindings();
+  
+      // TODO: This needs to wait until alliance specified! (Trigger?)
+      autoChooser = AutoBuilder.buildAutoChooserWithOptionsModifier(
+          (stream) -> isCompetition
+              ? stream.filter(auto -> auto.getName().startsWith("COMP"))
+              : stream
+          );
+  
+      autoChooser = AutoBuilder.buildAutoChooser(); // Default auto will be `Commands.none()`
     SmartDashboard.putData("Auto Mode", autoChooser);
 SmartDashboard.putData("Going over the bump", m_robotDrive.driveExperiment());
     // Configure default commands
-    m_robotDrive.setDefaultCommand(
-        new RunCommand(
-            () -> m_robotDrive.drive(
-                -MathUtil.applyDeadband(Math.pow(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_YAXIS), 2) * Math.signum(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_YAXIS)), OIConstants.kDriveDeadband), //Y
-                -MathUtil.applyDeadband(Math.pow(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_XAXIS), 2) * Math.signum(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_XAXIS)), OIConstants.kDriveDeadband), //X
-                -MathUtil.applyDeadband(Math.pow(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_ZAXIS), 2) * Math.signum(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_ZAXIS)), OIConstants.kDriveDeadband), //Z
-                fieldRelative),
-        m_robotDrive));
+//     m_robotDrive.setDefaultCommand(
+//         new RunCommand(
+//             () -> m_robotDrive.drive(
+//                 -MathUtil.applyDeadband(Math.pow(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_YAXIS), 2) * Math.signum(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_YAXIS)), OIConstants.kDriveDeadband), //Y
+//                 -MathUtil.applyDeadband(Math.pow(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_XAXIS), 2) * Math.signum(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_XAXIS)), OIConstants.kDriveDeadband), //X
+//                 -MathUtil.applyDeadband(Math.pow(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_ZAXIS), 2) * Math.signum(m_driverController.getRawAxis(Constants.ControllerConstants.MOVE_ZAXIS)), OIConstants.kDriveDeadband), //Z
+//                 fieldRelative),
+//         m_robotDrive));
     
     //Command extendIntakeJoint = m_intake.setGoal(Constants.IntakeConstants.kextendedPostion);
 
@@ -168,26 +168,26 @@ SmartDashboard.putData("Going over the bump", m_robotDrive.driveExperiment());
   private void configureButtonBindings() {
 
 
-    ////// DRIVER CONTROLLER /////
-    ButtonMappings.button(m_driverController, Constants.ControllerConstants.BRAKE_BUTTON)
-      .whileTrue(new RunCommand(
-          () -> m_robotDrive.setX(),
-          m_robotDrive));
+    // ////// DRIVER CONTROLLER /////
+    // ButtonMappings.button(m_driverController, Constants.ControllerConstants.BRAKE_BUTTON)
+    //   .whileTrue(new RunCommand(
+    //       () -> m_robotDrive.setX(),
+    //       m_robotDrive));
 
 
-    ButtonMappings.button(m_driverController,Constants.ControllerConstants.ZERO_HEADING_BUTTON)
-      .whileTrue(new RunCommand(
-          () -> m_robotDrive.zeroHeading()));
+    // ButtonMappings.button(m_driverController,Constants.ControllerConstants.ZERO_HEADING_BUTTON)
+    //   .whileTrue(new RunCommand(
+    //       () -> m_robotDrive.zeroHeading()));
 
-    ButtonMappings.button(m_driverController, Constants.ControllerConstants.ROBOT_RELATIVE)
-      .onTrue(Commands.sequence(
-              new InstantCommand(() -> fieldRelative = !fieldRelative, m_robotDrive),
-              new InstantCommand(() -> mode_publisher.set(fieldRelative))
-          ));
+    // ButtonMappings.button(m_driverController, Constants.ControllerConstants.ROBOT_RELATIVE)
+    //   .onTrue(Commands.sequence(
+    //           new InstantCommand(() -> fieldRelative = !fieldRelative, m_robotDrive),
+    //           new InstantCommand(() -> mode_publisher.set(fieldRelative))
+    //       ));
     
         ButtonMappings.button(m_driverController, 1)
         .whileTrue(new RunCommand(
-          () -> m_ARKAS_PID_TESTING.reachSpeed(1)
+          () -> m_ARKAS_PID_TESTING.reachSpeed(100)
     ));
     // ButtonMappings.button(m_driverController, 1)
     //   .whileTrue(m_robotDrive.wheelRadiusCharacterization());
