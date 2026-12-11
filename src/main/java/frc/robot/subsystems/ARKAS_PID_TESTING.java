@@ -65,16 +65,17 @@ public ARKAS_PID_TESTING() {
     m_testMotor = new SparkMax(Constants.ARKAS_PID_TESTING.Amotor, MotorType.kBrushless);
     m_testMotorConfig = new SparkMaxConfig();
     m_testMotorClosedLoopController = m_testMotor.getClosedLoopController();
+    m_testMotorFeedforward = new SimpleMotorFeedforward(1, 1, 1);
     m_testMotorConfig.idleMode(IdleMode.kBrake);
     m_testMotorConfig.smartCurrentLimit(40);
-    m_testMotorConfig.closedLoopRampRate(40);
+    m_testMotorConfig.closedLoopRampRate(0.1);
     m_testMotorConfig.closedLoop.maxMotion.allowedProfileError(10);
     m_testMotor.configure(m_testMotorConfig, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
 
 }
 
 public void reachSpeed(double Velocity) {
-    m_testMotorClosedLoopController.setSetpoint(Velocity, ControlType.kVelocity, ClosedLoopSlot.kSlot0);
+    m_testMotorClosedLoopController.setSetpoint(Velocity, ControlType.kVelocity, m_testMotorClosedLoopController.getSelectedSlot(), m_testMotorFeedforward.calculate(Velocity));
     
 }
 

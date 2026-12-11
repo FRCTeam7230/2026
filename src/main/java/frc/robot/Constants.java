@@ -255,7 +255,7 @@ public final class Constants {
   }
   public static class  ARKAS_PID_TESTING{
     public static final int Amotor = 15;
-    public static final double Amotorkp = 0.001; //need to update
+    public static final double Amotorkp = 1; //need to update
     public static final double AmotorKi = 0;
     public static final double AmotorKd = 0.0;
 
